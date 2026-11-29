@@ -24,6 +24,8 @@ Two reasons, in this order:
 | Cheap triage, a quick factual check | `agy` `gemini-3.8-flash-low` | seconds, not minutes |
 | A guaranteed GPT-family voice | `agy` `gpt-oss-120b-medium` | Copilot auto-routing cannot be pinned to a family |
 | Claude credits exhausted | `agy` `claude-opus-5-5-*` / `claude-sonnet-5-5-*` | the same family on another quota. **This is a fallback, not a second opinion** |
+| Summarizing a long source (a document, transcript or log too long to read whole in the session) | `agy` `gemini-3.8-flash-low` · `agy` `gemini-4-argon-high` when the summary feeds a decision | the source never enters the Claude context; only the summary does, and it comes back with an anchor per claim (R6) |
+| First draft of prose (a post, a README section, an explanation for a reader) | `agy` `gemini-4-argon-high` | the bulk of the words is written on other quota; the Claude session checks every fact and edits the text (R6) |
 | Long-form web research (Deep Research in a browser UI) | done by hand, exported as a file into the same folder | no CLI path, so it enters as input to the reconciliation |
 
 Model ids come from `agy models` and change with the catalog. When an id here
@@ -51,6 +53,17 @@ repeat the ids in `skills/cross-research/SKILL.md` and
 - **R5. State the cost.** Each Copilot prompt spends one premium request;
   `ask.sh` records the count. Each `agy` call spends Google quota. A skill that
   fans out to three models says so before it runs.
+
+- **R6. Summaries and drafts come back anchored.** A summary prompt numbers
+  the source lines (`nl -ba`) and asks for an anchor `[L<start>-<end>]` after
+  every claim. A draft prompt asks for the same anchor on every fact taken from
+  the material it was given. Before anything is used, the Claude session opens
+  each anchor and checks the claim against it (R4); a claim with no anchor, or
+  one the anchor does not support, is dropped. A source over the 100 000-byte
+  cap is split at headings, one call per part, and the parts are joined by the
+  Claude session. A draft written in the owner's own voice (a post, a personal
+  message) is starting material: the owner rewrites it, and it is never sent as
+  the model wrote it.
 
 ## Known limits (verified 2026-11-05)
 
