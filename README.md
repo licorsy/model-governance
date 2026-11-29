@@ -60,6 +60,27 @@ order, it:
 4. writes the answer with a header recording the model that **actually**
    answered, which is what decides whether a review came from another family.
 
+## Repository shape
+
+What this repository shares with the other governance plugins: the
+`git-governance` scaffold (`AGENTS.md`, `CLAUDE.md`, `.pre-commit-config.yaml`,
+`.github/workflows/pr-checks.yml` with the promotion guard, the docs-governance
+check and `ci-security`, `.github/dependabot.yml`, `.claude/settings.json`), a
+`.docgov.config.js`, and third-party actions pinned by commit SHA.
+
+What is lighter, on purpose:
+
+- **No `staging`.** Work merges into `develop`; `main` receives promotions from
+  `develop` directly, and the promotion guard accepts nothing else. A
+  plugin with one maintainer and a manifest check gains little from a second
+  pre-release hop.
+- **No floating `v1` tag and no `release-integrity`.** Consumers install the
+  plugin from its marketplace by name, not through a `@v1` reference, so there
+  is no tag contract to keep in step with `main`. `vX.Y.Z` tags still mark
+  releases.
+- **`plugin-load-check.yml`** validates the manifests and the plugin's own
+  content on every push and pull request.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
