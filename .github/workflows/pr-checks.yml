@@ -1,0 +1,138 @@
+# Minimal remote validation, kept deliberately off `develop` to save Actions
+# quota. See AGENTS.md ("Remote validation layer") for the rationale: local
+# pre-commit is the primary gate everywhere, including develop; this workflow
+# only runs at the two deliberate, infrequent promotion points (staging, main) or
+# on demand.
+name: PR checks
+
+on:
+  pull_request:
+    branches: [staging, main]
+  workflow_dispatch: {}
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+
+      - name: Install pre-commit
+        run: pip install pre-commit
+
+      - name: Run file-content hooks
+        run: pre-commit run --all-files
+
+      # The Conventional Commits lint that used to live here was removed
+      # deliberately. It ran only on pull requests into staging/main, and on a
+      # promotion PR every commit in range is already merged into develop — so
+      # it could report unfixable history and nothing else. Correcting a finding
+      # meant rewriting a protected branch.
+      #
+      # The one place it could have prevented something is a work branch into
+      # develop, which is exactly where this workflow does not run, by design.
+      # The commit-msg hook in .pre-commit-config.yaml already gates every
+      # commit as it is written, which is both earlier and cheaper.
+      #
+      # It blocked two real promotions before this was noticed, and two fixes
+      # were built on top of it first (--no-merges, then pinning that flag
+      # across four repos) — none of which addressed that the check had no
+      # useful failure to report in the first place.
+
+  # Promotions only: a pull request into main must come from develop. The
+  # scaffold expects develop -> staging -> main; this repository has no staging
+  # (README, "Repository shape"), so its one promotion is develop -> main.
+  #
+  # Rulesets require a pull request and block direct pushes, force-pushes and
+  # deletion, but place no constraint on where a pull request comes FROM. A
+  # single-parent commit landed straight on main that way, so develop and
+  # staging both lacked the file — and because a staging -> main merge preserves
+  # main's side, every later promotion re-showed the same difference until
+  # someone back-merged.
+  #
+  # hotfix/ is not an exception. The taxonomy in agents/git-governance-advisor.md
+  # is explicit that the label signals urgency, not a bypass route: hotfix
+  # branches merge back through develop like any other work branch.
+  promotion-source:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the pull request comes from the branch below it
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$BASE" in
+            # This repository has no staging (README, "Repository shape"):
+            # main receives promotions from develop directly.
+            main)    expected=develop ;;
+            *)       echo "No promotion constraint on '$BASE'."; exit 0 ;;
+          esac
+          if [ "$HEAD" != "$expected" ]; then
+            echo "::error::A pull request into '$BASE' must come from '$expected', not '$HEAD'."
+            echo "Branch flow here is feat/* -> develop -> main; main receives"
+            echo "promotions only, never a work branch directly."
+            exit 1
+          fi
+          echo "OK: '$HEAD' -> '$BASE' is a promotion."
+
+  # A SEPARATE JOB, not a step in `pre-commit`, and that is the whole point.
+  # Steps stop at the first failure, so as a trailing step this check was
+  # hostage to the commit-message lint above: one non-conforming subject in the
+  # range and the documentation check silently did not run at all. That happened
+  # on a real promotion — the run reported `skipped` for this check while the
+  # PR looked merely "red on commit messages".
+  #
+  # Two unrelated checks should not be able to suppress each other. Reordering
+  # would only reverse which one is hostage; separate jobs make them independent
+  # in both directions. `ai-assisted-sdd-template` already had this shape, which
+  # is why the same failure left its documentation check running normally.
+  #
+  # The three-clause guard stays at STEP level deliberately: `hashFiles()` is not
+  # a recognized function in a job-level `if:`, so hoisting it would silently
+  # break the guard rather than move it.
+  docs-governance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # docgov's version-bump rule diffs against a base sha, so it needs
+          # history, not a shallow clone.
+          fetch-depth: 0
+
+      # Optional: only runs if this repo also uses the docs-governance plugin
+      # (github.com/licorsy/docs-governance) and has it configured via
+      # .docgov.config.js. Self-disables if the companion instead brings its
+      # own path-filtered workflow (docs-governance.yml) — running both would
+      # check the same PR twice. See AGENTS.md ("Companion plugins").
+      - name: Check documentation consistency (docs-governance)
+        if: >-
+          github.event_name == 'pull_request' &&
+          hashFiles('.docgov.config.js') != '' &&
+          hashFiles('.github/workflows/docs-governance.yml') == ''
+        uses: licorsy/docs-governance/action@v1
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
+
+  # Secret scanning on every run, dependency review self-gated to staging/main
+  # inside the reusable workflow. This repository ships no dependency manifest
+  # today, so dependency-review passes trivially — it is wired now so the
+  # coverage exists the moment one appears, rather than being remembered then.
+  #
+  # GITLEAKS_LICENSE is required for organization-owned repos and comes from
+  # the org-level secret via secrets: inherit; a private repo on GitHub Free
+  # also needs it at repository level, because org secrets don't reach it.
+  # pull-requests: read is granted here because gitleaks-action lists the PR's
+  # commits, a private repo refuses that without it, and a called workflow
+  # can't raise the caller's token (licorsy/platform-workflows README, #35).
+  ci-security:
+    uses: licorsy/platform-workflows/.github/workflows/ci-security.yml@v1
+    permissions:
+      contents: read
+      pull-requests: read
+    secrets: inherit
