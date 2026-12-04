@@ -19,13 +19,13 @@ Two reasons, in this order:
 | Job | Goes to | Why |
 |---|---|---|
 | Executing the task, writing files, reconciling answers, verifying findings | the current Claude session | it holds the context and does the writing |
-| Cross-model research: one answer per family | `agy` `gemini-4-argon-high` · `copilot` `auto` · optionally `agy` `gpt-oss-120b-medium` | up to three families answering independently; Copilot's family is whatever its `model that answered:` line records (R1) |
-| Second opinion on a diff, spec or plan | `agy` `gemini-4-argon-high` (default) · `copilot` `auto` (second voice) | a family other than the author's |
-| Cheap triage, a quick factual check | `agy` `gemini-3.8-flash-low` | seconds, not minutes |
+| Cross-model research: one answer per family | `agy` `gemini-4-neon-high` · `copilot` `auto` · optionally `agy` `gpt-oss-120b-medium` | up to three families answering independently; Copilot's family is whatever its `model that answered:` line records (R1) |
+| Second opinion on a diff, spec or plan | `agy` `gemini-4-neon-high` (default) · `copilot` `auto` (second voice) | a family other than the author's |
+| Cheap triage, a quick factual check | `agy` `gemini-4-hydrogen-low` | seconds, not minutes |
 | A guaranteed GPT-family voice | `agy` `gpt-oss-120b-medium` | Copilot auto-routing cannot be pinned to a family |
 | Claude credits exhausted | `agy` `claude-opus-5-5-*` / `claude-sonnet-5-5-*` | the same family on another quota. **This is a fallback, not a second opinion** |
-| Summarizing a long source (a document, transcript or log too long to read whole in the session) | `agy` `gemini-3.8-flash-low` · `agy` `gemini-4-argon-high` when the summary feeds a decision | the source never enters the Claude context; only the summary does, and it comes back with an anchor per claim (R6) |
-| First draft of prose (a post, a README section, an explanation for a reader) | `agy` `gemini-4-argon-high` | the bulk of the words is written on other quota; the Claude session checks every fact and edits the text (R6) |
+| Summarizing a long source (a document, transcript or log too long to read whole in the session) | `agy` `gemini-4-hydrogen-low` · `agy` `gemini-4-neon-high` when the summary feeds a decision | the source never enters the Claude context; only the summary does, and it comes back with an anchor per claim (R6) |
+| First draft of prose (a post, a README section, an explanation for a reader) | `agy` `gemini-4-neon-high` | the bulk of the words is written on other quota; the Claude session checks every fact and edits the text (R6) |
 | Long-form web research (Deep Research in a browser UI) | done by hand, exported as a file into the same folder | no CLI path, so it enters as input to the reconciliation |
 
 Model ids come from `agy models` and change with the catalog. When an id here

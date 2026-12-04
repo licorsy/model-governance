@@ -89,15 +89,15 @@ module.exports = {
       entries: [
         {
           id: 'gemini-review-model',
-          value: 'gemini-4-argon-high',
+          value: 'gemini-4-neon-high',
           why: 'the Gemini model id is repeated in ROUTING, both skills and the '
             + 'script that calls it; a change made in one place leaves the others '
             + 'naming a model nobody routes to',
           required_in: [
-            { file: 'standard/ROUTING.md', pattern: /gemini-4-argon-high/ },
-            { file: 'skills/second-opinion/SKILL.md', pattern: /gemini-4-argon-high/ },
-            { file: 'skills/cross-research/SKILL.md', pattern: /gemini-4-argon-high/ },
-            { file: 'scripts/ask.sh', pattern: /gemini-4-argon-high/ },
+            { file: 'standard/ROUTING.md', pattern: /gemini-4-neon-high/ },
+            { file: 'skills/second-opinion/SKILL.md', pattern: /gemini-4-neon-high/ },
+            { file: 'skills/cross-research/SKILL.md', pattern: /gemini-4-neon-high/ },
+            { file: 'scripts/ask.sh', pattern: /gemini-4-neon-high/ },
           ],
         },
         {

@@ -2,7 +2,7 @@
 # ask.sh — send one prompt to one non-Claude model and write the answer to a file.
 #
 # Usage: scripts/ask.sh <agy|copilot> <model> <prompt-file> <out-file>
-#   agy      <model> is an id from `agy models`, e.g. gemini-4-argon-high
+#   agy      <model> is an id from `agy models`, e.g. gemini-4-neon-high
 #   copilot  <model> is `auto` (the only choice on auto-routing plans) or a
 #            name your plan accepts; the model that actually answered is
 #            read from the JSON event stream and recorded, never assumed.
