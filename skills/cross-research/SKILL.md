@@ -32,7 +32,7 @@ directory). Read it once per session before the first run.
 
    ```bash
    S="<this skill's base directory>/../../scripts"; D=<run folder>
-   $S/ask.sh agy gemini-4-argon-high "$D/question.md" "$D/gemini.md" &
+   $S/ask.sh agy gemini-4-neon-high "$D/question.md" "$D/gemini.md" &
    $S/ask.sh copilot auto "$D/question.md" "$D/copilot.md" &
    $S/ask.sh agy gpt-oss-120b-medium "$D/question.md" "$D/gpt-oss.md" &   # optional
    wait
