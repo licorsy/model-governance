@@ -19,10 +19,9 @@ Two reasons, in this order:
 | Job | Goes to | Why |
 |---|---|---|
 | Executing the task, writing files, reconciling answers, verifying findings | the current Claude session | it holds the context and does the writing |
-| Cross-model research: one answer per family | `agy` `gemini-4-neon-high` · `copilot` `auto` · optionally `agy` `gpt-oss-120b-medium` | up to three families answering independently; Copilot's family is whatever its `model that answered:` line records (R1) |
+| Cross-model research: one answer per family | `agy` `gemini-4-neon-high` · `copilot` `auto` | up to two outside families answering independently; Copilot's family is whatever its `model that answered:` line records (R1) |
 | Second opinion on a diff, spec or plan | `agy` `gemini-4-neon-high` (default) · `copilot` `auto` (second voice) | a family other than the author's |
 | Cheap triage, a quick factual check | `agy` `gemini-4-hydrogen-low` | seconds, not minutes |
-| A guaranteed GPT-family voice | `agy` `gpt-oss-120b-medium` | Copilot auto-routing cannot be pinned to a family |
 | Claude credits exhausted | `agy` `claude-opus-5-5-*` / `claude-sonnet-5-5-*` | the same family on another quota. **This is a fallback, not a second opinion** |
 | Summarizing a long source (a document, transcript or log too long to read whole in the session) | `agy` `gemini-4-hydrogen-low` · `agy` `gemini-4-neon-high` when the summary feeds a decision | the source never enters the Claude context; only the summary does, and it comes back with an anchor per claim (R6) |
 | First draft of prose (a post, a README section, an explanation for a reader) | `agy` `gemini-4-neon-high` | the bulk of the words is written on other quota; the Claude session checks every fact and edits the text (R6) |
@@ -31,7 +30,28 @@ Two reasons, in this order:
 Model ids come from `agy models` and change with the catalog. When an id here
 stops working, run `agy models`, update this table **and** the commands that
 repeat the ids in `skills/cross-research/SKILL.md` and
-`skills/second-opinion/SKILL.md`, then bump the plugin version.
+`skills/second-opinion/SKILL.md`, in `scripts/ask.sh` (header example) and in
+the `facts` entries of `.docgov.config.js`, then bump the plugin version.
+
+No `agy` id gives a GPT-family voice since 2026-12-10 (`agy models` stopped
+listing GPT-OSS), and Copilot auto-routing cannot be pinned to a family.
+
+## Claude tiers
+
+The table above routes work between families; this one routes it between tiers
+inside Claude Code.
+
+| Job | Tier | How |
+|---|---|---|
+| The session itself | Sonnet, with Opus as advisor | `model` and `advisorModel` in user settings |
+| Planning, strategy, a final review | Opus as session model | only when chosen explicitly (`/model opus`) |
+| Search, reading and triage subagents | Haiku | `model: haiku` |
+| Subagents that write code or long prose | Sonnet | `model: sonnet`, with self-contained instructions: a subagent starts cold and re-reads files, so delegation pays off only for large, bounded tasks |
+| Long sessions | auto-compaction | `autoCompactWindow` 400000 in user settings ([docs](https://code.claude.com/docs/en/model-config)) |
+
+A plugin subagent that only reads, compares and reports pins `model: sonnet`.
+Pinning `opus` needs a recorded reason, such as a comparison run in which Sonnet
+missed a finding.
 
 ## Rules
 

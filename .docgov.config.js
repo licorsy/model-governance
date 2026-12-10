@@ -100,16 +100,6 @@ module.exports = {
             { file: 'scripts/ask.sh', pattern: /gemini-4-neon-high/ },
           ],
         },
-        {
-          id: 'gpt-oss-model',
-          value: 'gpt-oss-120b-medium',
-          why: 'the GPT-OSS voice is named in ROUTING and in cross-research; the '
-            + 'two have to agree on which model gives the GPT-family answer',
-          required_in: [
-            { file: 'standard/ROUTING.md', pattern: /gpt-oss-120b-medium/ },
-            { file: 'skills/cross-research/SKILL.md', pattern: /gpt-oss-120b-medium/ },
-          ],
-        },
       ],
     },
   },
