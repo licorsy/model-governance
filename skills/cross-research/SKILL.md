@@ -1,6 +1,6 @@
 ---
 name: cross-research
-description: Ask the same research question to models from different families (Gemini via the Antigravity CLI, Copilot auto-routed with its family recorded per answer, optionally GPT-OSS for a guaranteed GPT-family voice), save each answer to a file, and write one reconciliation (consensus, divergences, single-source claims, what to check at the source). Use when the user wants a question researched "in Gemini and ChatGPT too", asks for a cross-check or a reconciliation across models, says "pesquisa cruzada", or would otherwise copy and paste one question into several chat UIs.
+description: Ask the same research question to models from different families (Gemini via the Antigravity CLI, Copilot auto-routed with its family recorded per answer), save each answer to a file, and write one reconciliation (consensus, divergences, single-source claims, what to check at the source). Use when the user wants a question researched "in Gemini and ChatGPT too", asks for a cross-check or a reconciliation across models, says "pesquisa cruzada", or would otherwise copy and paste one question into several chat UIs.
 ---
 
 # Cross-model research
@@ -34,7 +34,6 @@ directory). Read it once per session before the first run.
    S="<this skill's base directory>/../../scripts"; D=<run folder>
    $S/ask.sh agy gemini-4-neon-high "$D/question.md" "$D/gemini.md" &
    $S/ask.sh copilot auto "$D/question.md" "$D/copilot.md" &
-   $S/ask.sh agy gpt-oss-120b-medium "$D/question.md" "$D/gpt-oss.md" &   # optional
    wait
    ```
 
