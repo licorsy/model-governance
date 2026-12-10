@@ -3,9 +3,9 @@ title: "AGENTS.md"
 doc_type: instruction
 description: "Git branch, commit, and merge policy in force for this repository, scaffolded from the git-governance plugin: the branch flow and prefix taxonomy, Conventional Commits, the autonomous-to-develop and human-gated-to-staging/main permission model, per-branch merge methods and branch lifecycle, the local and remote validation layers, and how companion plugins compose with it."
 status: active
-version: "2.7.0"
+version: "2.7.1"
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-10
 language: en
 id: agents-instructions
 owner: Alexandre Clemente
@@ -53,6 +53,8 @@ promotion-source guard in `.github/workflows/pr-checks.yml` accepts `main` only
 from `develop`. Read every `staging` hop below as not applicable here: the one
 promotion is `develop -> main`, and it needs the same human confirmation as
 `staging -> main`. Why the shape is lighter is in the README ("Repository shape").
+This also covers the promotion-source guard described further down: here it
+rejects a pull request into `main` that does not come from `develop`.
 
 ## Commit policy
 

@@ -48,7 +48,7 @@ first run.
 
    ```bash
    S="<this skill's base directory>/../../scripts"; D=<run folder>
-   $S/ask.sh agy gemini-4-argon-high "$D/prompt.md" "$D/review-gemini.md" &
+   $S/ask.sh agy gemini-4-neon-high "$D/prompt.md" "$D/review-gemini.md" &
    $S/ask.sh copilot auto "$D/prompt.md" "$D/review-copilot.md" &   # optional
    wait
    ```
