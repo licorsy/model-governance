@@ -3,13 +3,16 @@
 # and signed in. Fails loudly (exit 1) on the first unusable tool, so a skill
 # never silently falls back to "Claude only" while claiming a cross-model run.
 #
-# Usage: scripts/check-clis.sh [agy|copilot]...   (default: both)
+# Usage: scripts/check-clis.sh [agy|copilot|codex]...   (default: all three)
 # Exit:  0 all requested tools usable · 1 at least one is not.
 #
 # Cost: zero model requests. `agy models` is a catalog call; the Copilot check
 # reads its local config, because every Copilot prompt spends a premium request.
+# `codex login status` is local too.
 
 set -u
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/lib-codex.sh"
 
 find_bin() { # $1 = name, rest = fallback paths
   local name=$1; shift
@@ -52,12 +55,24 @@ check_copilot() {
   fi
 }
 
-tools=("$@"); [ ${#tools[@]} -eq 0 ] && tools=(agy copilot)
+check_codex() {
+  local bin
+  bin=$(find_codex) \
+    || { fail "codex: not installed (expected on PATH or in the VS Code extension openai.chatgpt-*)"; return; }
+  if "$bin" login status >/dev/null 2>&1; then
+    ok "$("$bin" --version 2>/dev/null | head -1)"
+  else
+    fail "codex: not signed in — run \`$bin login\`"
+  fi
+}
+
+tools=("$@"); [ ${#tools[@]} -eq 0 ] && tools=(agy copilot codex)
 for t in "${tools[@]}"; do
   case $t in
     agy) check_agy ;;
     copilot) check_copilot ;;
-    *) fail "unknown tool: $t (expected agy or copilot)" ;;
+    codex) check_codex ;;
+    *) fail "unknown tool: $t (expected agy, copilot or codex)" ;;
   esac
 done
 exit $status
