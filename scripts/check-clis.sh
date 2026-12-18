@@ -12,6 +12,7 @@
 
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck disable=SC1091
 . "$here/lib-codex.sh"
 
 find_bin() { # $1 = name, rest = fallback paths

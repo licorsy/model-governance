@@ -62,6 +62,7 @@ size=$(wc -c < "$prompt_file")
 [ "$size" -le "$max_bytes" ] || {
   echo "ask.sh: prompt is $size bytes (limit $max_bytes). Split or summarize it." >&2; exit 1; }
 
+# shellcheck disable=SC1091
 . "$here/lib-codex.sh"
 "$here/check-clis.sh" "$tool" >/dev/null || exit 1
 prompt=$(cat "$prompt_file")
