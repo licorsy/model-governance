@@ -1,6 +1,6 @@
 ---
 name: cross-research
-description: Ask the same research question to models from different families (Gemini via the Antigravity CLI, Copilot auto-routed with its family recorded per answer), save each answer to a file, and write one reconciliation (consensus, divergences, single-source claims, what to check at the source). Use when the user wants a question researched "in Gemini and ChatGPT too", asks for a cross-check or a reconciliation across models, says "pesquisa cruzada", or would otherwise copy and paste one question into several chat UIs.
+description: Ask the same research question to models from different families (Gemini via the Antigravity CLI, GPT via the Codex CLI, optionally Copilot auto-routed with its family recorded per answer), save each answer to a file, and write one reconciliation (consensus, divergences, single-source claims, what to check at the source). Use when the user wants a question researched "in Gemini and ChatGPT too", asks for a cross-check or a reconciliation across models, says "pesquisa cruzada", or would otherwise copy and paste one question into several chat UIs.
 ---
 
 # Cross-model research
@@ -16,8 +16,9 @@ directory). Read it once per session before the first run.
    stop. Never fall back to "Claude only" while calling the result cross-model.
 2. Confirm the question contains no client or patient data (ROUTING R2). If it
    does, stop and ask the user to rephrase it generically.
-3. Tell the user the cost in one line: one Copilot premium request, plus one or
-   two `agy` calls on Google quota.
+3. Tell the user the cost in one line: one `agy` call on Google quota and one
+   `codex` call on ChatGPT plan quota; add one Copilot premium request only if
+   the user wants the third voice.
 
 ## Run
 
@@ -33,7 +34,9 @@ directory). Read it once per session before the first run.
    ```bash
    S="<this skill's base directory>/../../scripts"; D=<run folder>
    $S/ask.sh agy gemini-4-neon-high "$D/question.md" "$D/gemini.md" &
-   $S/ask.sh copilot auto "$D/question.md" "$D/copilot.md" &
+   $S/ask.sh codex default "$D/question.md" "$D/codex.md" &
+   # optional third voice, for GitHub work:
+   # $S/ask.sh copilot auto "$D/question.md" "$D/copilot.md" &
    wait
    ```
 

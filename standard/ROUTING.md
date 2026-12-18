@@ -19,8 +19,8 @@ Two reasons, in this order:
 | Job | Goes to | Why |
 |---|---|---|
 | Executing the task, writing files, reconciling answers, verifying findings | the current Claude session | it holds the context and does the writing |
-| Cross-model research: one answer per family | `agy` `gemini-4-neon-high` · `copilot` `auto` | up to two outside families answering independently; Copilot's family is whatever its `model that answered:` line records (R1) |
-| Second opinion on a diff, spec or plan | `agy` `gemini-4-neon-high` (default) · `copilot` `auto` (second voice) | a family other than the author's |
+| Cross-model research: one answer per family | `agy` `gemini-4-neon-high` · `codex` `default` | two outside families answering independently, Gemini and GPT; Codex has live web search. `copilot` `auto` is a third voice for GitHub work, and its family is whatever its `model that answered:` line records (R1) |
+| Second opinion on a diff, spec or plan | `agy` `gemini-4-neon-high` (default) · `codex` `default` or `copilot` `auto` (optional second voice) | a family other than the author's |
 | Cheap triage, a quick factual check | `agy` `gemini-4-hydrogen-low` | seconds, not minutes |
 | Claude credits exhausted | `agy` `claude-opus-5-5-*` / `claude-sonnet-5-5-*` | the same family on another quota. **This is a fallback, not a second opinion** |
 | Summarizing a long source (a document, transcript or log too long to read whole in the session) | `agy` `gemini-4-hydrogen-low` · `agy` `gemini-4-neon-high` when the summary feeds a decision | the source never enters the Claude context; only the summary does, and it comes back with an anchor per claim (R6) |
@@ -34,7 +34,10 @@ repeat the ids in `skills/cross-research/SKILL.md` and
 the `facts` entries of `.docgov.config.js`, then bump the plugin version.
 
 No `agy` id gives a GPT-family voice since 2026-12-10 (`agy models` stopped
-listing GPT-OSS), and Copilot auto-routing cannot be pinned to a family.
+listing GPT-OSS), and Copilot auto-routing cannot be pinned to a family. The
+GPT voice is the Codex CLI (ChatGPT login), which prints the model that
+answered in its stderr header (R1). `default` means the model set in
+`~/.codex/config.toml`.
 
 ## Claude tiers
 
@@ -60,10 +63,10 @@ missed a finding.
   "a different model" only if that line names a non-Claude model. Copilot on an
   auto-routing plan picks the model itself, so its line is the only evidence.
 - **R2. No client or patient data leaves the machine.** Only questions and
-  non-sensitive content go to Google or GitHub. `ask.sh` enforces a local
+  non-sensitive content go to Google, GitHub or OpenAI. `ask.sh` enforces a local
   deny-pattern list, and blocks the call if the list does not exist. A blocked
   call is answered by asking the human, never by editing the list to get past it.
-- **R3. Run from a neutral directory.** Both CLIs load instruction files
+- **R3. Run from a neutral directory.** The CLIs load instruction files
   (`AGENTS.md` and similar) from their working directory. `ask.sh` always runs
   them from an empty temp directory. Never call them by hand from inside a
   client repository.
@@ -71,7 +74,8 @@ missed a finding.
   another model is input, not output. It reaches the human only after the
   Claude session checked it against the source (code, docs, primary reference).
 - **R5. State the cost.** Each Copilot prompt spends one premium request;
-  `ask.sh` records the count. Each `agy` call spends Google quota. A skill that
+  `ask.sh` records the count. Each `agy` call spends Google quota. Each
+  `codex` call spends ChatGPT plan quota. A skill that
   fans out to three models says so before it runs.
 
 - **R6. Summaries and drafts come back anchored.** A summary prompt numbers

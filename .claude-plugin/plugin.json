@@ -1,7 +1,7 @@
 {
   "name": "model-governance",
-  "version": "0.3.0",
-  "description": "Single owner of model routing across Licorsy repositories: which model family does which job, cross-model research with one reconciliation, and cross-model second opinions verified before acceptance. Drives the Antigravity CLI (agy) and the GitHub Copilot CLI from a neutral directory, behind a local data-protection deny list.",
+  "version": "0.4.0",
+  "description": "Single owner of model routing across Licorsy repositories: which model family does which job, cross-model research with one reconciliation, and cross-model second opinions verified before acceptance. Drives the Antigravity CLI (agy), the Codex CLI and the GitHub Copilot CLI from a neutral directory, behind a local data-protection deny list.",
   "author": {
     "name": "Licorsy",
     "url": "https://github.com/licorsy"
