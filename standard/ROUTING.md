@@ -48,11 +48,14 @@ inside Claude Code.
 |---|---|---|
 | The session itself | Sonnet, with Opus as advisor | `model` and `advisorModel` in user settings |
 | Planning, strategy, a final review | Opus as session model | only when chosen explicitly (`/model opus`) |
-| Search, reading and triage subagents | Haiku | `model: haiku` |
+| Subagents that locate, read or triage and return what they found | Haiku | `model: haiku` |
+| Subagents that compare sources and give a verdict (reviewers, auditors, verifiers) | Sonnet | `model: sonnet` |
 | Subagents that write code or long prose | Sonnet | `model: sonnet`, with self-contained instructions: a subagent starts cold and re-reads files, so delegation pays off only for large, bounded tasks |
 | Long sessions | auto-compaction | `autoCompactWindow` 400000 in user settings ([docs](https://code.claude.com/docs/en/model-config)) |
 
-A plugin subagent that only reads, compares and reports pins `model: sonnet`.
+The tie-breaker between Haiku and Sonnet is the output, not the tools: returning
+what was found is Haiku; judging it is Sonnet. A read-only plugin subagent that
+compares and reports a verdict therefore pins `model: sonnet`.
 Pinning `opus` needs a recorded reason, such as a comparison run in which Sonnet
 missed a finding.
 
