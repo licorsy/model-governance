@@ -12,8 +12,10 @@ directory). Read it once per session before the first run.
 
 ## Before running
 
-1. Run `../../scripts/check-clis.sh`. If it fails, report the failing line and
-   stop. Never fall back to "Claude only" while calling the result cross-model.
+1. Run `../../scripts/check-clis.sh agy codex` (add `copilot` only if the user
+   wants the third voice; with no arguments the script requires all three). If
+   it fails, report the failing line and stop. Never fall back to "Claude only"
+   while calling the result cross-model.
 2. Confirm the question contains no client or patient data (ROUTING R2). If it
    does, stop and ask the user to rephrase it generically.
 3. Tell the user the cost in one line: one `agy` call on Google quota and one
