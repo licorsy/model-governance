@@ -3,8 +3,8 @@
 The single owner of **model routing** across Licorsy repositories: which model
 family does which job, and two procedures that use more than one family.
 
-- **`cross-research`** asks one question to Gemini, Copilot (auto-routed; its
-  family is the one its answer records), saves each answer to a file, and writes one
+- **`cross-research`** asks one question to Gemini and GPT (Codex), and
+  optionally Copilot (auto-routed; its family is the one its answer records), saves each answer to a file, and writes one
   reconciliation: consensus, divergences, single-source claims, and what to
   check at the source.
 - **`second-opinion`** sends a diff, spec or plan to a reviewer from another
@@ -21,10 +21,11 @@ standard is read on demand.
 | Tool | Used for | Check |
 |---|---|---|
 | Antigravity CLI (`agy`) | Gemini, and Claude on Google quota | `agy models` lists models |
+| Codex CLI (`codex`) | the GPT family, with live web search | `codex login status`; the binary can be the one inside the VS Code extension `openai.chatgpt` |
 | GitHub Copilot CLI (`copilot`) | an auto-routed voice through Copilot; the family is recorded per answer | `copilot login` done |
 
-`scripts/check-clis.sh` verifies both without spending a model request, and
-fails loudly when either is missing or signed out.
+`scripts/check-clis.sh` verifies all three without spending a model request, and
+fails loudly when any is missing or signed out.
 
 ## Install
 
@@ -53,10 +54,11 @@ A file holding only comments is accepted: it records that you made the decision.
 order, it:
 
 1. blocks the prompt if it matches the deny list, or if the list is missing;
-2. runs the CLI from a fresh empty temp directory, because both CLIs load
+2. runs the CLI from a fresh empty temp directory, because the CLIs load
    `AGENTS.md` and similar files from where they run;
 3. keeps the call read-only (`agy --mode plan`; Copilot with no allowed tools
-   and its built-in MCP servers disabled);
+   and its built-in MCP servers disabled; Codex in a read-only sandbox with an
+   ephemeral session);
 4. writes the answer with a header recording the model that **actually**
    answered, which is what decides whether a review came from another family.
 

@@ -1,6 +1,6 @@
 ---
 name: second-opinion
-description: Send a diff, spec, plan or document to a reviewer from a different model family (Gemini via the Antigravity CLI by default, Copilot as a second voice), then verify every finding against the source before accepting it. Use when the user asks for a second opinion, a cross-model review or "revisão por outro modelo", before closing a spec or plan, or when a review step asks for an independent reviewer on a different model than the one that wrote the work.
+description: Send a diff, spec, plan or document to a reviewer from a different model family (Gemini via the Antigravity CLI by default, Codex or Copilot as an optional second voice), then verify every finding against the source before accepting it. Use when the user asks for a second opinion, a cross-model review or "revisão por outro modelo", before closing a spec or plan, or when a review step asks for an independent reviewer on a different model than the one that wrote the work.
 ---
 
 # Cross-model second opinion
@@ -12,8 +12,8 @@ first run.
 
 ## Before running
 
-1. Run `../../scripts/check-clis.sh agy` (add `copilot` when you plan to use
-   it). If it fails, report the failing line and stop.
+1. Run `../../scripts/check-clis.sh agy` (add `codex` or `copilot` when you
+   plan to use one). If it fails, report the failing line and stop.
 2. **Data check (ROUTING R2).** Material from a client repository (specs,
    diffs, data, names) does not go out. `ask.sh` blocks matches against the
    local deny list, but the list only catches what someone wrote into it. If
@@ -49,7 +49,8 @@ first run.
    ```bash
    S="<this skill's base directory>/../../scripts"; D=<run folder>
    $S/ask.sh agy gemini-4-neon-high "$D/prompt.md" "$D/review-gemini.md" &
-   $S/ask.sh copilot auto "$D/prompt.md" "$D/review-copilot.md" &   # optional
+   $S/ask.sh codex default "$D/prompt.md" "$D/review-codex.md" &   # optional, GPT family
+   # $S/ask.sh copilot auto "$D/prompt.md" "$D/review-copilot.md" &   # optional
    wait
    ```
 
