@@ -3,9 +3,9 @@ title: "AGENTS.md"
 doc_type: instruction
 description: "Git branch, commit, and merge policy in force for this repository, scaffolded from the git-governance plugin: the branch flow and prefix taxonomy, Conventional Commits, the autonomous-to-develop and human-gated-to-staging/main permission model, per-branch merge methods and branch lifecycle, the local and remote validation layers, and how companion plugins compose with it."
 status: active
-version: "2.7.1"
+version: "2.8.1"
 created: 2026-11-29
-updated: 2026-12-10
+updated: 2026-12-23
 language: en
 id: agents-instructions
 owner: Alexandre Clemente
@@ -21,8 +21,8 @@ coding agent reads the same policy Claude Code does.
 Portable Git branch/merge/commit governance for a solo maintainer working with
 Claude Code, scaffolded here from the `git-governance` plugin. Do not add
 project-specific detail that wouldn't make sense verbatim in another repo — the
-plugin's copy is the source, and this one is expected to stay a faithful
-scaffold of it.
+plugin's copy is the source. This one diverges from it where a section
+describes this repository itself (no `staging`, its documentation pins).
 In a scaffolded copy, every unqualified "this plugin" and every bare
 `agents/`- or `scripts/`-prefixed path refers to `git-governance` and lives in
 that plugin's repository, not in the host repository.
@@ -107,6 +107,12 @@ promoted commits into a new one, so `staging` stops sharing history with
 stays available into `develop` for work branches whose intermediate commits
 carry no value. Rebase-merge is disabled at the repository level: it offers
 nothing this model needs and rewrites committer metadata on the way in.
+
+### Parallel sessions
+
+One editor window per folder, and commits with explicit paths, never
+`git add -A`. A second simultaneous session works in its own `git worktree` and
+removes it after the merge; the rule is in `agents/git-governance-advisor.md`.
 
 ### Branch lifecycle
 
